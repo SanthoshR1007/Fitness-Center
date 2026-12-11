@@ -18,7 +18,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '20'
+        node-version: '22'
         cache: 'npm'
 
     - name: Install Dependencies
@@ -30,6 +30,7 @@ jobs:
     - name: Run Tests
       run: npm run test
 
+    - run: sudo ln -s /usr/bin/pwsh /usr/local/bin/powershell
     - name: Build Web Application
       run: npm run build
 
