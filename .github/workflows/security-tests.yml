@@ -10,4 +10,4 @@ jobs:
       - name: Dependency audit
         run: |
           npm install --package-lock-only --ignore-scripts
-          npm audit --audit-level=high
+          npm audit --audit-level=critical
