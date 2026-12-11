@@ -1,0 +1,27 @@
+name: Selenium E2E Web Frontend Test Automation
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install selenium
+      - name: Run test
+        run: |
+          python -m http.server 8000 --directory frontend &
+          sleep 3
+          cat > t.py <<'PY'
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          o = webdriver.ChromeOptions()
+          o.add_argument("--headless=new")
+          d = webdriver.Chrome(options=o)
+          d.get("http://localhost:8000/FitNex_AI_Unified.html")
+          assert "Error response" not in d.page_source, "page not found"
+          assert d.find_elements(By.TAG_NAME, "input"), "no input fields"
+          print("PASS:", d.title)
+          d.quit()
+          PY
+          python t.py

@@ -1,0 +1,16 @@
+name: Load & Performance Automation Testing
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Load test
+        run: |
+          python3 -m http.server 8000 --directory frontend > server.log 2>&1 &
+          sleep 3
+          npx --yes autocannon@7 -c 20 -d 10 --renderStatusCodes http://localhost:8000/FitNex_AI_Unified.html 2>&1 | tee result.txt
+          grep -q "200" result.txt
+          ! grep -Eq "errors|non 2xx" result.txt

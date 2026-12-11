@@ -1,0 +1,43 @@
+name: Appium E2E Mobile App Frontend Test Automation
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install Appium
+        run: |
+          npm install -g appium@3
+          appium driver install uiautomator2
+          pip install Appium-Python-Client
+          cat > t.py <<'PY'
+          import os, time
+          from appium import webdriver
+          from appium.options.android import UiAutomator2Options
+          o = UiAutomator2Options()
+          o.app = os.path.abspath("frontend/Dragon_Gym_Mobile.apk")
+          o.auto_grant_permissions = True
+          d = webdriver.Remote("http://127.0.0.1:4723", options=o)
+          time.sleep(10)
+          pkg = d.current_package
+          assert d.query_app_state(pkg) == 4, "app not running"
+          print("PASS:", pkg)
+          d.quit()
+          PY
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: |
+            appium > appium.log 2>&1 &
+            timeout 60 bash -c 'until curl -sf localhost:4723/status; do sleep 2; done'
+            python t.py

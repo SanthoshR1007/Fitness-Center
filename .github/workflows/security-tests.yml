@@ -1,0 +1,13 @@
+name: DevSecOps Defensive Security Validation Testing
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Dependency audit
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm audit --audit-level=high

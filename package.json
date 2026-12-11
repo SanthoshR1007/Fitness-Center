@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "node backend/server.js",
-    "build": "pwsh -ExecutionPolicy Bypass -File ./sync.ps1",
+    "build": "powershell -ExecutionPolicy Bypass -File ./sync.ps1",
     "test": "echo \"No test specified\" && exit 0",
     "lint": "echo \"No linting specified\" && exit 0"
   },
